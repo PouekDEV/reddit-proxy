@@ -22,7 +22,7 @@ cookies = {
     "loid": os.getenv("LOID"), # This is a temporary solution... until it stops working
 }
 headers = {
-    "User-Agent": "linux:https://github.com/PouekDEV/reddit-proxy:v1.6.0 (by /u/Pouek_)",
+    "User-Agent": "linux:https://github.com/PouekDEV/reddit-proxy:v1.6.1 (by /u/Pouek_)",
     "From": "stuff@pouekdev.one"
 }
 config = {
@@ -86,7 +86,7 @@ def pre_check(path):
         else:
             path = path.replace("https:/","https://")
     if not "comments" in path:
-        r = requests.get(url=path,cookies=cookies,headers=headers)
+        r = requests.get(url=path,cookies=cookies,headers=headers,impersonate="firefox")
         if r.status_code == 403:
             return (True, blocked(path))
         soup = BeautifulSoup(r.text, features="html.parser")
@@ -134,7 +134,7 @@ def video(path):
         return check[1]
     path = check[1]
     try:
-        r = requests.get(url=path,cookies=cookies,headers=headers)
+        r = requests.get(url=path,cookies=cookies,headers=headers,impersonate="firefox")
         if r.status_code == 403:
             return blocked(path)
         soup = BeautifulSoup(r.text, features="html.parser")
@@ -146,7 +146,7 @@ def video(path):
             json_path = path[:-1] + ".json"
         else:
             json_path = path + ".json"
-        r = requests.get(url=json_path,cookies=cookies,headers=headers)
+        r = requests.get(url=json_path,cookies=cookies,headers=headers,impersonate="firefox")
         info = json.loads(r.text)[0]["data"]["children"][0]["data"]
         try:
             info = info["crosspost_parent_list"][0]
@@ -160,7 +160,7 @@ def video(path):
                 if not os.path.exists(directory+name+".mp4"):
                     audio_url = info["url"]
                     audio_source = "/DASH_AUDIO_"
-                    r = requests.get(url=info["media"]["reddit_video"]["hls_url"],cookies=cookies,headers=headers)
+                    r = requests.get(url=info["media"]["reddit_video"]["hls_url"],cookies=cookies,headers=headers,impersonate="firefox")
                     best_hls = 0
                     for line in r.text.splitlines():
                         if "#EXT-X-MEDIA" in line:
@@ -213,7 +213,7 @@ def embed(path):
         json_path = path[:-1] + ".json"
     else:
         json_path = path + ".json"
-    r = requests.get(url=json_path,cookies=cookies,headers=headers)
+    r = requests.get(url=json_path,cookies=cookies,headers=headers,impersonate="firefox")
     if r.status_code == 403:
         return blocked(path)
     info = json.loads(r.text)[0]["data"]["children"][0]["data"]
